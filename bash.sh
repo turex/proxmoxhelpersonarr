@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
 source <(curl -fsSL https://raw.githubusercontent.com/asylumexp/Proxmox/main/misc/build.func)
-
 # Copyright (c) 2021-2026 tteck
 # Author: tteck (tteckster)
 # License: MIT
 # Source: https://sonarr.tv/
-
 APP="Sonarr"
-
 var_tags="${var_tags:-arr}"
 var_cpu="${var_cpu:-2}"
 var_ram="${var_ram:-1024}"
@@ -15,22 +12,18 @@ var_disk="${var_disk:-4}"
 var_os="${var_os:-debian}"
 var_version="${var_version:-13}"
 var_unprivileged="${var_unprivileged:-1}"
-
 header_info "$APP"
 variables
 color
 catch_errors
-
 function update_script() {
   header_info
   check_container_storage
   check_container_resources
-
   if [[ ! -d /var/lib/sonarr/ ]]; then
     msg_error "No ${APP} Installation Found!"
     exit
   fi
-
   # Installa ICU se disponibile
   if apt-cache show libicu76 >/dev/null 2>&1; then
     apt-get install -y libicu76 &>/dev/null
@@ -39,11 +32,9 @@ function update_script() {
   elif apt-cache show libicu71 >/dev/null 2>&1; then
     apt-get install -y libicu71 &>/dev/null
   fi
-
   msg_info "Stopping Service"
   systemctl stop sonarr
   msg_ok "Stopped Service"
-
   CLEAN_INSTALL=1 fetch_and_deploy_gh_release \
     "Sonarr" \
     "Sonarr/Sonarr" \
@@ -51,21 +42,16 @@ function update_script() {
     "latest" \
     "/opt/Sonarr" \
     "Sonarr.main.*.linux-x64.tar.gz"
-
   msg_info "Starting Service"
   systemctl start sonarr
   msg_ok "Started Service"
-
   msg_ok "Updated successfully!"
   exit
 }
-
 start
 build_container
 description
-
 msg_ok "Completed successfully!\n"
-
 echo -e "${CREATING}${GN}${APP} setup has been successfully initialized!${CL}"
 echo -e "${INFO}${YW} Access it using the following URL:${CL}"
 echo -e "${TAB}${GATEWAY}${BGN}http://${IP}:8989${CL}"
